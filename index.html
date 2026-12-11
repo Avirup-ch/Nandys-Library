@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nandy's Library — 16-Bit Pixel Book Dashboard</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Retro 16-Bit Zelda-Inspired Pixel Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-forest: #162b1e;
+      --bg-forest-dark: #0e1d14;
+      --panel-wood: #3b2618;
+      --panel-wood-border: #1a0d06;
+      --parchment: #f6ebd1;
+      --parchment-dark: #e6d3a7;
+      --gold: #f5cc4c;
+      --gold-shadow: #9e7316;
+      --emerald: #2d7a4d;
+      --crimson: #a82835;
+      --royal-blue: #1f4e78;
+      --ink: #24150e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-forest);
+      background-image:
+        radial-gradient(rgba(245, 204, 76, 0.08) 1px, transparent 1px),
+        linear-gradient(180deg, #162b1e 0%, #0f1f15 100%);
+      background-size: 24px 24px, 100% 100%;
+      color: var(--ink);
+      font-family: 'VT323', monospace;
+      overflow-x: hidden;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+      line-height: 1.5;
+    }
+
+    .font-retro {
+      font-family: 'VT323', monospace;
+    }
+
+    /* Pixel-Art Containers & Stepped Borders */
+    .pixel-banner {
+      background: linear-gradient(180deg, #4a301f 0%, #342014 100%);
+      border: 4px solid #1a0d06;
+      box-shadow:
+        inset 0 4px 0 #6e4a32,
+        inset 0 -4px 0 #21130b,
+        0 6px 0 rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+    }
+
+    .pixel-panel-dark {
+      background: linear-gradient(180deg, #1f3c2b 0%, #172e21 100%);
+      border: 4px solid #0b1710;
+      box-shadow:
+        inset 0 3px 0 #315c43,
+        inset 0 -4px 0 #102117,
+        0 6px 0 rgba(0, 0, 0, 0.4);
+      border-radius: 6px;
+    }
+
+    .pixel-parchment {
+      background-color: var(--parchment);
+      background-image: linear-gradient(180deg, #f9f1dc 0%, #efe0be 100%);
+      border: 4px solid #2b1a10;
+      box-shadow:
+        inset 0 3px 0 #fffaf0,
+        inset 0 -4px 0 #d5be8e,
+        0 6px 0 rgba(0, 0, 0, 0.4);
+      border-radius: 6px;
+    }
+
+    /* Touch-First Interactive Buttons & Cards (No Double-Tap Hover Trap) */
+    .pixel-btn,
+    .tome-card,
+    .theme-tile,
+    .writer-row,
+    .quest-status-btn,
+    .filter-tab-btn {
+      touch-action: manipulation;
+      user-select: none;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.1s ease, background-color 0.1s ease;
+    }
+
+    .pixel-btn *,
+    .tome-card *,
+    .theme-tile *,
+    .writer-row *,
+    .quest-status-btn *,
+    .filter-tab-btn * {
+      pointer-events: none;
+    }
+
+    .pixel-btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: 'Press Start 2P', monospace;
+      border: 3px solid #1a0d06;
+      border-radius: 4px;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.35),
+        0 4px 0 #1a0d06;
+    }
+
+    .pixel-btn-gold {
+      background: linear-gradient(180deg, #f8d664 0%, #e0ae2b 100%);
+      color: #24150e;
+    }
+
+    .pixel-btn-emerald {
+      background: linear-gradient(180deg, #3da367 0%, #266b43 100%);
+      color: #fff8e6;
+    }
+
+    .pixel-btn-secondary {
+      background: linear-gradient(180deg, #efe0be 0%, #d8c292 100%);
+      color: #24150e;
+    }
+
+    .pixel-btn:active,
+    .tome-card:active,
+    .theme-tile:active,
+    .writer-row:active,
+    .quest-status-btn:active,
+    .filter-tab-btn:active {
+      transform: translateY(3px);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pixel-btn:hover {
+        filter: brightness(1.07);
+        transform: translateY(-1px);
+      }
+      .tome-card:hover,
+      .theme-tile:hover,
+      .quest-status-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.06);
+      }
+      .writer-row:hover {
+        background-color: #e6d1a3;
+        transform: translateX(3px);
+      }
+    }
+
+    /* Aligned 2-Column Grid for Fiction & Non-Fiction Books */
+    .tome-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .tome-card {
+      width: 100%;
+      min-height: 156px;
+      background: linear-gradient(180deg, #2b4f3a 0%, #1d3828 100%);
+      border: 4px solid #0e1c14;
+      box-shadow:
+        inset 0 3px 0 #417356,
+        inset 0 -4px 0 #13261b,
+        0 5px 0 #0a140e;
+      border-radius: 6px;
+      padding: 0.9rem 0.6rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .tome-icon-stage {
+      position: relative;
+      width: 84px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .tome-svg-wrap {
+      width: 64px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tome-count-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--gold);
+      color: #24150e;
+      border: 3px solid #1a0d06;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      line-height: 1.2;
+      box-shadow: 0 2px 0 #1a0d06;
+    }
+
+    .tome-label {
+      min-height: 2.6em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: #fff6dc;
+      margin-top: 0.45rem;
+      word-break: break-word;
+    }
+
+    /* Theme Tiles */
+    .theme-tile {
+      position: relative;
+      width: 100%;
+      min-height: 104px;
+      background: linear-gradient(180deg, #2b4f3a 0%, #1d3828 100%);
+      border: 4px solid #0e1c14;
+      box-shadow:
+        inset 0 3px 0 #417356,
+        inset 0 -4px 0 #13261b,
+        0 5px 0 #0a140e;
+      border-radius: 6px;
+      padding: 0.75rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      text-align: center;
+    }
+
+    /* Writer Rows */
+    .writer-row {
+      width: 100%;
+      min-height: 48px;
+      background: #f2e3c2;
+      border: 3px solid #3d2616;
+      border-radius: 4px;
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      text-align: left;
+      box-shadow: 0 3px 0 #8f7449;
+    }
+
+    /* Read / Not Read Quest Buttons */
+    .quest-status-btn {
+      width: 100%;
+      min-height: 62px;
+      border: 3px solid #2b1a10;
+      border-radius: 5px;
+      padding: 0.55rem 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      box-shadow: 0 4px 0 #2b1a10;
+    }
+
+    .quest-read {
+      background: linear-gradient(180deg, #d7f2df 0%, #b5e0c3 100%);
+      color: #143d24;
+    }
+
+    .quest-unread {
+      background: linear-gradient(180deg, #fae0e2 0%, #ecc0c4 100%);
+      color: #5e131b;
+    }
+
+    /* Scrollable Lists (Mobile-Safe Touch Scrolling) */
+    .retro-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .retro-scroll::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .retro-scroll::-webkit-scrollbar-track {
+      background: #dfd0ae;
+      border-left: 2px solid #8f7449;
+    }
+
+    .retro-scroll::-webkit-scrollbar-thumb {
+      background: #6e4a32;
+      border: 2px solid #2b1a10;
+    }
+
+    /* Toast Notification */
+    .pixel-toast {
+      background: #24150e;
+      color: #f5cc4c;
+      border: 4px solid #f5cc4c;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.55);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6">
+  <div class="max-w-6xl mx-auto flex flex-col gap-5">
+
+    <!-- ========================================================================
+         TOP BANNER: NANDY'S LIBRARY
+         ======================================================================== -->
+    <header class="pixel-banner px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 sm:gap-4 text-center sm:text-left">
+        <!-- Pixel Art Stack of 3 Books Icon (Matches Sketch Top-Left) -->
+        <svg class="w-12 h-12 sm:w-14 sm:h-14 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <!-- Top Book (Crimson) -->
+          <rect x="2" y="2" width="11" height="3" fill="#b8323e"/>
+          <rect x="2" y="2" width="2" height="3" fill="#731922"/>
+          <rect x="4" y="3" width="8" height="1" fill="#f6ebd1"/>
+          <!-- Middle Book (Royal Blue) -->
+          <rect x="3" y="6" width="11" height="3" fill="#28649c"/>
+          <rect x="12" y="6" width="2" height="3" fill="#173b5e"/>
+          <rect x="4" y="7" width="8" height="1" fill="#f6ebd1"/>
+          <!-- Bottom Book (Emerald) -->
+          <rect x="1" y="10" width="12" height="4" fill="#2d7a4d"/>
+          <rect x="1" y="10" width="2" height="4" fill="#18472b"/>
+          <rect x="3" y="11" width="9" height="2" fill="#f6ebd1"/>
+          <rect x="5" y="10" width="1" height="4" fill="#f5cc4c"/>
+        </svg>
+
+        <div>
+          <h1 class="font-pixel text-base sm:text-xl md:text-2xl text-[#f5cc4c] tracking-wider drop-shadow-[3px_3px_0px_#1a0d06]">
+            NANDY'S LIBRARY
+          </h1>
+          <p id="dataSourceBadge" class="font-retro text-lg sm:text-xl text-[#ebd8ad] leading-none mt-1">
+            ★ Connecting Live Sheet • 4 Books
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Controls -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button id="btnOpenSync" type="button" class="pixel-btn pixel-btn-gold text-[10px] sm:text-xs px-3.5 py-2.5">
+          <span>📜</span>
+          <span>SYNC SHEET</span>
+        </button>
+        <button id="btnToggleSfx" type="button" class="pixel-btn pixel-btn-secondary text-[10px] sm:text-xs px-3.5 py-2.5">
+          <span id="sfxIcon">🔊</span>
+          <span id="sfxLabel">SFX ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+         MAIN 4-QUADRANT DASHBOARD GRID (MATCHES HAND-DRAWN SKETCH)
+         ======================================================================== -->
+    <main class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+      <!-- ----------------------------------------------------------------------
+           UPPER LEFT: CATEGORY BOOKS (FICTION & NON-FICTION)
+           ---------------------------------------------------------------------- -->
+      <section class="pixel-panel-dark p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-4 border-b-4 border-[#112218] pb-2">
+          <h2 class="font-pixel text-xs sm:text-sm text-[#f5cc4c]">⚔️ REALM OF BOOKS</h2>
+          <span class="font-retro text-lg text-[#ebd8ad]">Tap a book</span>
+        </div>
+
+        <div class="tome-grid my-auto py-2">
+          <!-- FICTION BOOK BUTTON -->
+          <button id="btnFiction" type="button" class="tome-card" aria-label="View Fiction Books">
+            <div class="tome-icon-stage">
+              <span id="countFiction" class="tome-count-badge">0</span>
+              <div class="tome-svg-wrap">
+                <!-- Pixel Hardcover Fiction Tome (Royal Blue + Gold Crest) -->
+                <svg class="w-16 h-[72px]" viewBox="0 0 16 18" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="2" y="1" width="12" height="16" fill="#10273d"/>
+                  <rect x="3" y="1" width="10" height="15" fill="#235789"/>
+                  <rect x="2" y="1" width="2" height="16" fill="#153757"/>
+                  <rect x="13" y="2" width="1" height="14" fill="#f6ebd1"/>
+                  <rect x="4" y="16" width="9" height="1" fill="#e6d3a7"/>
+                  <!-- Gold Corner Brackets & Star Emblem -->
+                  <rect x="4" y="2" width="2" height="2" fill="#f5cc4c"/>
+                  <rect x="11" y="2" width="2" height="2" fill="#f5cc4c"/>
+                  <rect x="4" y="13" width="2" height="2" fill="#f5cc4c"/>
+                  <rect x="11" y="13" width="2" height="2" fill="#f5cc4c"/>
+                  <rect x="8" y="5" width="1" height="6" fill="#f5cc4c"/>
+                  <rect x="6" y="7" width="5" height="2" fill="#f5cc4c"/>
+                  <rect x="7" y="6" width="3" height="4" fill="#fff3b8"/>
+                </svg>
+              </div>
+            </div>
+            <span class="tome-label">FICTION</span>
+          </button>
+
+          <!-- NON-FICTION BOOK BUTTON -->
+          <button id="btnNonFiction" type="button" class="tome-card" aria-label="View Non-Fiction Books">
+            <div class="tome-icon-stage">
+              <span id="countNonFiction" class="tome-count-badge">0</span>
+              <div class="tome-svg-wrap">
+                <!-- Pixel Hardcover Non-Fiction Tome (Crimson/Amber + Compass Crest) -->
+                <svg class="w-16 h-[72px]" viewBox="0 0 16 18" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="2" y="1" width="12" height="16" fill="#4a1117"/>
+                  <rect x="3" y="1" width="10" height="15" fill="#9e2632"/>
+                  <rect x="2" y="1" width="2" height="16" fill="#6b1720"/>
+                  <rect x="13" y="2" width="1" height="14" fill="#f6ebd1"/>
+                  <rect x="4" y="16" width="9" height="1" fill="#e6d3a7"/>
+                  <!-- Gold Trim & Scroll Emblem -->
+                  <rect x="5" y="3" width="7" height="1" fill="#f5cc4c"/>
+                  <rect x="5" y="13" width="7" height="1" fill="#f5cc4c"/>
+                  <rect x="6" y="6" width="5" height="5" fill="#f5cc4c"/>
+                  <rect x="7" y="7" width="3" height="3" fill="#9e2632"/>
+                  <rect x="8" y="8" width="1" height="1" fill="#fff3b8"/>
+                </svg>
+              </div>
+            </div>
+            <span class="tome-label">NON-FICTION</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------------------------
+           UPPER RIGHT: THEMES GRID
+           ---------------------------------------------------------------------- -->
+      <section class="pixel-panel-dark p-4 sm:p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-4 border-b-4 border-[#112218] pb-2">
+          <h2 class="font-pixel text-xs sm:text-sm text-[#f5cc4c]">🗺️ THEMES</h2>
+          <span class="font-retro text-lg text-[#ebd8ad]">Tap a theme</span>
+        </div>
+
+        <div id="themesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 my-auto">
+          <!-- Populated dynamically by renderDashboard() -->
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------------------------
+           LOWER LEFT: WRITERS LIST
+           ---------------------------------------------------------------------- -->
+      <section class="pixel-parchment p-4 sm:p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 border-b-4 border-[#d4bc88] pb-2">
+          <h2 class="font-pixel text-xs sm:text-sm text-[#24150e]">✍️ WRITERS LIST</h2>
+          <span id="writersCountBadge" class="font-retro text-lg font-bold text-[#6e4a32]">0 Writers</span>
+        </div>
+
+        <!-- Writer Search Input -->
+        <div class="mb-3">
+          <input
+            id="writerSearchInput"
+            type="text"
+            placeholder="Search writer name..."
+            class="w-full px-3 py-2 bg-[#fffaf0] border-3 border-[#3d2616] rounded font-retro text-xl text-[#24150e] focus:outline-none focus:border-[#2d7a4d]"
+          />
+        </div>
+
+        <!-- Scrollable List of Writers -->
+        <div id="writersListContainer" class="retro-scroll max-h-64 flex flex-col gap-2 pr-1">
+          <!-- Populated dynamically by renderDashboard() -->
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------------------------
+           LOWER RIGHT: FULL CATALOGUE & READ / NOT READ QUESTS
+           ---------------------------------------------------------------------- -->
+      <section class="pixel-parchment p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-3 border-b-4 border-[#d4bc88] pb-2">
+            <h2 class="font-pixel text-xs sm:text-sm text-[#24150e]">🏛️ FULL CATALOGUE</h2>
+            <span id="totalBooksBadge" class="font-retro text-lg font-bold text-[#2d7a4d]">0 Books</span>
+          </div>
+
+          <p class="font-retro text-xl text-[#4a301f] leading-snug mb-3">
+            Track your reading quest progress or inspect the complete royal archive.
+          </p>
+
+          <!-- Read & Not Read Quest Filter Buttons -->
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <button id="btnReadBooks" type="button" class="quest-status-btn quest-read" aria-label="View Read Books">
+              <div class="flex items-center gap-2">
+                <!-- Pixel Open Book (Read) -->
+                <svg class="w-7 h-7 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="1" y="3" width="6" height="10" fill="#2d7a4d"/>
+                  <rect x="9" y="3" width="6" height="10" fill="#2d7a4d"/>
+                  <rect x="2" y="4" width="5" height="8" fill="#fffaf0"/>
+                  <rect x="9" y="4" width="5" height="8" fill="#fffaf0"/>
+                  <rect x="7" y="4" width="2" height="9" fill="#18472b"/>
+                  <rect x="3" y="6" width="3" height="1" fill="#2d7a4d"/>
+                  <rect x="10" y="6" width="3" height="1" fill="#2d7a4d"/>
+                </svg>
+                <span class="font-pixel text-[9px] sm:text-[10px]">READ</span>
+              </div>
+              <span id="countRead" class="font-pixel text-xs">0</span>
+            </button>
+
+            <button id="btnNotReadBooks" type="button" class="quest-status-btn quest-unread" aria-label="View Not Read Books">
+              <div class="flex items-center gap-2">
+                <!-- Pixel Sealed Book (Not Read) -->
+                <svg class="w-7 h-7 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="3" y="2" width="10" height="12" fill="#9e2632"/>
+                  <rect x="3" y="2" width="2" height="12" fill="#5e131b"/>
+                  <rect x="12" y="3" width="1" height="10" fill="#fffaf0"/>
+                  <rect x="7" y="6" width="3" height="4" fill="#f5cc4c"/>
+                  <rect x="8" y="5" width="1" height="1" fill="#f5cc4c"/>
+                </svg>
+                <span class="font-pixel text-[9px] sm:text-[10px]">NOT READ</span>
+              </div>
+              <span id="countNotRead" class="font-pixel text-xs">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Open Full Catalogue Button -->
+        <button id="btnFullCatalogue" type="button" class="pixel-btn pixel-btn-emerald w-full py-3.5 text-xs">
+          <span>📖</span>
+          <span>OPEN FULL CATALOGUE</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 1: BOOKS LIST POPUP (ZELDA DIALOGUE SCROLL)
+       ========================================================================== -->
+  <div id="booksModal" class="fixed inset-0 z-40 hidden bg-black/75 flex items-center justify-center p-3 sm:p-5">
+    <div class="pixel-parchment w-full max-w-2xl max-h-[88vh] flex flex-col p-4 sm:p-6">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-3 border-b-4 border-[#d4bc88] pb-3 mb-3">
+        <div>
+          <h3 id="modalTitle" class="font-pixel text-xs sm:text-base text-[#24150e]">BOOKS</h3>
+          <p id="modalSubtitle" class="font-retro text-xl text-[#6e4a32] mt-0.5">Showing 0 books</p>
+        </div>
+        <button id="btnCloseBooksModal" type="button" class="pixel-btn pixel-btn-secondary text-xs px-3 py-2">
+          ✕
+        </button>
+      </div>
+
+      <!-- Search + Status Filter Tabs -->
+      <div class="flex flex-col sm:flex-row gap-2.5 mb-3">
+        <input
+          id="modalSearchInput"
+          type="text"
+          placeholder="Filter by title, writer, or theme..."
+          class="flex-1 px-3 py-2 bg-[#fffaf0] border-3 border-[#3d2616] rounded font-retro text-xl text-[#24150e] focus:outline-none focus:border-[#2d7a4d]"
+        />
+        <div class="flex gap-1.5">
+          <button type="button" data-status-filter="all" class="filter-tab-btn pixel-btn pixel-btn-gold text-[9px] px-2.5 py-2">
+            ALL
+          </button>
+          <button type="button" data-status-filter="Read" class="filter-tab-btn pixel-btn pixel-btn-secondary text-[9px] px-2.5 py-2">
+            ✓ READ
+          </button>
+          <button type="button" data-status-filter="Not Read" class="filter-tab-btn pixel-btn pixel-btn-secondary text-[9px] px-2.5 py-2">
+            🔒 NOT READ
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Book Cards Container -->
+      <div id="modalBookList" class="retro-scroll flex-1 flex flex-col gap-2.5 pr-1">
+        <!-- Populated dynamically by renderModalBooks() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: SYNC GOOGLE SHEET URL
+       ========================================================================== -->
+  <div id="syncModal" class="fixed inset-0 z-40 hidden bg-black/75 flex items-center justify-center p-3 sm:p-5">
+    <div class="pixel-parchment w-full max-w-lg p-4 sm:p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b-4 border-[#d4bc88] pb-3">
+        <h3 class="font-pixel text-xs sm:text-sm text-[#24150e]">📜 LIVE SHEET SYNC</h3>
+        <button id="btnCloseSyncModal" type="button" class="pixel-btn pixel-btn-secondary text-xs px-3 py-2">
+          ✕
+        </button>
+      </div>
+
+      <p class="font-retro text-xl text-[#3d2616] leading-snug">
+        Paste your Google Sheets link below (columns: <strong>Book Title, Writer, Category, Theme, Status</strong>). Any new rows added to your sheet update automatically!
+      </p>
+
+      <div class="flex flex-col gap-2">
+        <label for="csvUrlInput" class="font-pixel text-[10px] text-[#24150e]">GOOGLE SHEET OR CSV URL:</label>
+        <input
+          id="csvUrlInput"
+          type="url"
+          placeholder="https://docs.google.com/spreadsheets/d/..."
+          class="w-full px-3 py-2.5 bg-[#fffaf0] border-3 border-[#3d2616] rounded font-retro text-xl text-[#24150e] focus:outline-none focus:border-[#2d7a4d]"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="btnConnectSheet" type="button" class="pixel-btn pixel-btn-emerald text-[10px] px-4 py-3 flex-1">
+          ⚡ CONNECT &amp; SYNC
+        </button>
+      </div>
+
+      <!-- Reset Button -->
+      <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t-4 border-[#d4bc88]">
+        <button id="btnResetSample" type="button" class="pixel-btn pixel-btn-secondary text-[10px] px-3.5 py-2.5">
+          ↺ RESET TO DEFAULT SHEET
+        </button>
+        <span id="syncStatusText" class="font-retro text-lg text-[#2d7a4d] font-bold"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container (Replaces alert()) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 hidden pixel-toast px-4 py-3 font-retro text-xl max-w-sm"></div>
+
+  <!-- ==========================================================================
+       APPLICATION LOGIC, SAFE MOBILE WEB AUDIO & PIXEL ART ENGINE
+       ========================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * CONFIGURATION: HARDCODED LIVE GOOGLE SHEET CSV URL
+     * =========================================================================
+     */
+    const DEFAULT_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1nl65LaC3kmZH26URxRP3sX4Vwtndi6LwFkjYQBpjF7U/gviz/tq?tqx=out:csv";
+    const FALLBACK_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1nl65LaC3kmZH26URxRP3sX4Vwtndi6LwFkjYQBpjF7U/export?format=csv";
+
+    const STORAGE_KEY_URL = "nandys_library_csv_url_v2";
+
+    // Pre-populated dataset matching your Google Sheet so books render instantaneously
+    const SAMPLE_BOOKS = [
+      { title: "The Room on the Roof", writer: "Ruskin Bond", category: "Fiction", theme: "Slice of Life", status: "Read", rating: 0 },
+      { title: "Sherlock Holmes", writer: "Sir Arthur Conan Doyle", category: "Fiction", theme: "Detective", status: "Not Read", rating: 0 },
+      { title: "Will You Still Love Me ?", writer: "Ravinder Singh", category: "Fiction", theme: "Romance", status: "Not Read", rating: 0 },
+      { title: "Mein Kampf", writer: "Adolf Hitler", category: "Non-Fiction", theme: "Biography", status: "Not Read", rating: 0 }
+    ];
+
+    // Core 4 themes from the layout (always displayed first alongside any live sheet themes)
+    const CORE_THEMES = ["Romance", "Horror", "Detective", "Thriller"];
+
+    // Application State
+    let allBooks = [...SAMPLE_BOOKS];
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    // Modal Filter State
+    let activeBaseBooks = [];
+    let activeStatusFilter = "all";
+
+    /* =========================================================================
+       MOBILE-SAFE 8-BIT RETRO WEB AUDIO SYNTHESIZER
+       ========================================================================= */
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        // Ignore audio initialization errors on restricted browsers
+      }
+    }
+
+    function playSfx(type) {
+      if (!sfxEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "open") {
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.06);
+          osc.frequency.setValueAtTime(783.99, now + 0.12);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "close") {
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(392.0, now + 0.06);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === "success") {
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(783.99, now + 0.07);
+          osc.frequency.setValueAtTime(1046.5, now + 0.14);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else {
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        }
+      } catch (e) {
+        // Safe fallback if audio playback is blocked
+      }
+    }
+
+    /* =========================================================================
+       CUSTOM 16-BIT PIXEL ART THEME ICONS
+       ========================================================================= */
+    function getThemeIconSvg(themeName) {
+      const key = (themeName || "").trim().toLowerCase();
+
+      if (key === "romance") {
+        return `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="3" y="3" width="4" height="2" fill="#e63946"/>
+            <rect x="9" y="3" width="4" height="2" fill="#e63946"/>
+            <rect x="2" y="5" width="12" height="3" fill="#e63946"/>
+            <rect x="3" y="8" width="10" height="2" fill="#c1121f"/>
+            <rect x="5" y="10" width="6" height="2" fill="#c1121f"/>
+            <rect x="7" y="12" width="2" height="2" fill="#9b0d17"/>
+            <rect x="4" y="4" width="2" height="2" fill="#ffccd5"/>
+          </svg>`;
+      }
+
+      if (key === "horror") {
+        return `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="5" y="2" width="6" height="2" fill="#f1faee"/>
+            <rect x="4" y="4" width="8" height="5" fill="#f1faee"/>
+            <rect x="3" y="9" width="10" height="4" fill="#e2ece9"/>
+            <rect x="3" y="13" width="2" height="1" fill="#e2ece9"/>
+            <rect x="7" y="13" width="2" height="1" fill="#e2ece9"/>
+            <rect x="11" y="13" width="2" height="1" fill="#e2ece9"/>
+            <rect x="5" y="6" width="2" height="2" fill="#1d3557"/>
+            <rect x="9" y="6" width="2" height="2" fill="#1d3557"/>
+            <rect x="7" y="9" width="2" height="2" fill="#1d3557"/>
+          </svg>`;
+      }
+
+      if (key === "detective") {
+        return `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="5" y="2" width="5" height="2" fill="#f5cc4c"/>
+            <rect x="3" y="4" width="2" height="5" fill="#f5cc4c"/>
+            <rect x="10" y="4" width="2" height="5" fill="#f5cc4c"/>
+            <rect x="5" y="9" width="5" height="2" fill="#f5cc4c"/>
+            <rect x="5" y="4" width="5" height="5" fill="#7dd3fc"/>
+            <rect x="6" y="5" width="2" height="2" fill="#e0f2fe"/>
+            <rect x="10" y="10" width="2" height="2" fill="#b45309"/>
+            <rect x="12" y="12" width="2" height="2" fill="#78350f"/>
+          </svg>`;
+      }
+
+      if (key === "thriller") {
+        return `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="8" y="1" width="4" height="2" fill="#f5cc4c"/>
+            <rect x="7" y="3" width="4" height="2" fill="#f5cc4c"/>
+            <rect x="5" y="5" width="5" height="2" fill="#f5cc4c"/>
+            <rect x="4" y="7" width="8" height="2" fill="#d69e2e"/>
+            <rect x="7" y="9" width="4" height="2" fill="#f5cc4c"/>
+            <rect x="6" y="11" width="4" height="2" fill="#d69e2e"/>
+            <rect x="5" y="13" width="3" height="2" fill="#b37b1d"/>
+            <rect x="8" y="3" width="2" height="2" fill="#fff8cc"/>
+            <rect x="6" y="7" width="3" height="1" fill="#fff8cc"/>
+          </svg>`;
+      }
+
+      if (key === "slice of life") {
+        return `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Steam wisps -->
+            <rect x="5" y="2" width="1" height="2" fill="#a3e635"/>
+            <rect x="8" y="1" width="1" height="3" fill="#a3e635"/>
+            <rect x="11" y="2" width="1" height="2" fill="#a3e635"/>
+            <!-- Warm Tea / Coffee Cup -->
+            <rect x="3" y="5" width="9" height="6" fill="#d97706"/>
+            <rect x="4" y="5" width="7" height="2" fill="#f5cc4c"/>
+            <rect x="12" y="6" width="2" height="4" fill="#92400e"/>
+            <rect x="11" y="6" width="2" height="1" fill="#92400e"/>
+            <rect x="11" y="9" width="2" height="1" fill="#92400e"/>
+            <!-- Saucer -->
+            <rect x="2" y="12" width="11" height="2" fill="#2d7a4d"/>
+            <rect x="4" y="11" width="7" height="1" fill="#4cb876"/>
+          </svg>`;
+      }
+
+      if (key === "biography") {
+        return `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Parchment Scroll -->
+            <rect x="3" y="2" width="10" height="2" fill="#d69e2e"/>
+            <rect x="4" y="4" width="8" height="8" fill="#ebd8ad"/>
+            <rect x="3" y="12" width="10" height="2" fill="#d69e2e"/>
+            <!-- Portrait & Lines -->
+            <rect x="6" y="5" width="4" height="3" fill="#1f4e78"/>
+            <rect x="5" y="9" width="6" height="1" fill="#5c3d26"/>
+            <rect x="5" y="11" width="4" height="1" fill="#5c3d26"/>
+          </svg>`;
+      }
+
+      // Dynamic Fallback Pixel Book Icon for any additional spreadsheet themes
+      return `
+        <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="3" y="2" width="10" height="12" fill="#2d7a4d"/>
+          <rect x="3" y="2" width="2" height="12" fill="#18472b"/>
+          <rect x="12" y="3" width="1" height="10" fill="#f6ebd1"/>
+          <rect x="6" y="4" width="5" height="2" fill="#f5cc4c"/>
+          <rect x="7" y="8" width="3" height="3" fill="#4cb876"/>
+        </svg>`;
+    }
+
+    /**
+     * Normalizes any Google Sheets /edit, /view, or /pubhtml URL into a direct CSV endpoint
+     */
+    function normalizeSheetUrl(rawUrl) {
+      const trimmed = (rawUrl || "").trim();
+      if (!trimmed) return "";
+
+      const sheetIdMatch = trimmed.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (sheetIdMatch && !trimmed.includes("/d/e/")) {
+        const sheetId = sheetIdMatch[1];
+        const gidMatch = trimmed.match(/[#&?]gid=([0-9]+)/);
+        const gidParam = gidMatch ? `&gid=${gidMatch[1]}` : "";
+        return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv${gidParam}`;
+      }
+
+      return trimmed;
+    }
+
+    /* =========================================================================
+       ROBUST CSV PARSER (Handles quoted commas & case-insensitive headers)
+       ========================================================================= */
+    function parseCSV(csvText) {
+      const rows = [];
+      let currentRow = [];
+      let currentVal = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < csvText.length; i++) {
+        const char = csvText[i];
+        const nextChar = csvText[i + 1];
+
+        if (char === '"') {
+          if (inQuotes && nextChar === '"') {
+            currentVal += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === "," && !inQuotes) {
+          currentRow.push(currentVal.trim());
+          currentVal = "";
+        } else if ((char === "\r" || char === "\n") && !inQuotes) {
+          if (char === "\r" && nextChar === "\n") i++;
+          currentRow.push(currentVal.trim());
+          if (currentRow.some((cell) => cell !== "")) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          currentVal = "";
+        } else {
+          currentVal += char;
+        }
+      }
+
+      if (currentVal !== "" || currentRow.length > 0) {
+        currentRow.push(currentVal.trim());
+        if (currentRow.some((cell) => cell !== "")) {
+          rows.push(currentRow);
+        }
+      }
+
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+      const titleIdx = headers.findIndex((h) => h.includes("title") || h === "book" || h === "name");
+      const writerIdx = headers.findIndex((h) => h.includes("writer") || h.includes("author"));
+      const catIdx = headers.findIndex((h) => h.includes("category") || h.includes("type"));
+      const themeIdx = headers.findIndex((h) => h.includes("theme") || h.includes("genre"));
+      const statusIdx = headers.findIndex((h) => h.includes("status") || h.includes("read"));
+
+      const parsedBooks = [];
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r];
+        const rawTitle = titleIdx >= 0 ? row[titleIdx] : row[0];
+        if (!rawTitle) continue;
+
+        const rawWriter = (writerIdx >= 0 ? row[writerIdx] : row[1]) || "Unknown Writer";
+        const rawCat = ((catIdx >= 0 ? row[catIdx] : row[2]) || "Fiction").trim();
+        const normalizedCat = rawCat.toLowerCase().includes("non") ? "Non-Fiction" : "Fiction";
+        const rawTheme = ((themeIdx >= 0 ? row[themeIdx] : row[3]) || "General").trim();
+        const rawStatus = ((statusIdx >= 0 ? row[statusIdx] : row[4]) || "Not Read").trim().toLowerCase();
+        const normalizedStatus = (rawStatus === "read" || rawStatus === "yes" || rawStatus === "completed")
+          ? "Read"
+          : "Not Read";
+
+        parsedBooks.push({
+          title: rawTitle.trim(),
+          writer: rawWriter.trim(),
+          category: normalizedCat,
+          theme: rawTheme,
+          status: normalizedStatus
+        });
+      }
+
+      return parsedBooks;
+    }
+
+    /* =========================================================================
+       DASHBOARD RENDERING ENGINE
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderDashboard() {
+      // 1. Category Counts (Fiction & Non-Fiction)
+      const fictionBooks = allBooks.filter((b) => b.category === "Fiction");
+      const nonFictionBooks = allBooks.filter((b) => b.category === "Non-Fiction");
+
+      document.getElementById("countFiction").textContent = fictionBooks.length;
+      document.getElementById("countNonFiction").textContent = nonFictionBooks.length;
+
+      // 2. Read & Not Read Counts + Total
+      const readBooks = allBooks.filter((b) => b.status === "Read");
+      const notReadBooks = allBooks.filter((b) => b.status !== "Read");
+
+      document.getElementById("countRead").textContent = readBooks.length;
+      document.getElementById("countNotRead").textContent = notReadBooks.length;
+      document.getElementById("totalBooksBadge").textContent = `${allBooks.length} ${allBooks.length === 1 ? "Book" : "Books"}`;
+
+      // 3. Dynamic Themes Grid
+      const themeCounts = {};
+      CORE_THEMES.forEach((t) => {
+        themeCounts[t] = 0;
+      });
+
+      allBooks.forEach((book) => {
+        const themeLabel = (book.theme || "General").trim();
+        const existingKey = Object.keys(themeCounts).find(
+          (k) => k.toLowerCase() === themeLabel.toLowerCase()
+        );
+        if (existingKey) {
+          themeCounts[existingKey]++;
+        } else {
+          themeCounts[themeLabel] = 1;
+        }
+      });
+
+      const themesGrid = document.getElementById("themesGrid");
+      themesGrid.innerHTML = "";
+
+      Object.entries(themeCounts).forEach(([themeName, count]) => {
+        const tileBtn = document.createElement("button");
+        tileBtn.type = "button";
+        tileBtn.className = "theme-tile";
+        tileBtn.setAttribute("aria-label", `View ${themeName} books`);
+        tileBtn.innerHTML = `
+          <span class="tome-count-badge">${count}</span>
+          ${getThemeIconSvg(themeName)}
+          <span class="font-pixel text-[9px] sm:text-[10px] text-[#fff6dc] leading-snug break-words w-full">
+            ${escapeHtml(themeName.toUpperCase())}
+          </span>
+        `;
+        tileBtn.addEventListener("click", () => {
+          playSfx("open");
+          const matched = allBooks.filter(
+            (b) => (b.theme || "").trim().toLowerCase() === themeName.toLowerCase()
+          );
+          openBooksModal(`🗺️ THEME: ${themeName.toUpperCase()}`, matched);
+        });
+        themesGrid.appendChild(tileBtn);
+      });
+
+      // 4. Writers List
+      renderWritersList();
+    }
+
+    function renderWritersList() {
+      const searchTerm = (document.getElementById("writerSearchInput").value || "").trim().toLowerCase();
+      const writerMap = new Map();
+
+      allBooks.forEach((book) => {
+        const w = (book.writer || "Unknown Writer").trim();
+        if (!writerMap.has(w)) {
+          writerMap.set(w, []);
+        }
+        writerMap.get(w).push(book);
+      });
+
+      const sortedWriters = Array.from(writerMap.entries()).sort((a, b) =>
+        a[0].localeCompare(b[0])
+      );
+
+      document.getElementById("writersCountBadge").textContent =
+        `${sortedWriters.length} ${sortedWriters.length === 1 ? "Writer" : "Writers"}`;
+
+      const filteredWriters = searchTerm
+        ? sortedWriters.filter(([name]) => name.toLowerCase().includes(searchTerm))
+        : sortedWriters;
+
+      const container = document.getElementById("writersListContainer");
+      container.innerHTML = "";
+
+      if (filteredWriters.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 text-center font-retro text-xl text-[#6e4a32]">
+            No writers match "${escapeHtml(searchTerm)}".
+          </div>`;
+        return;
+      }
+
+      filteredWriters.forEach(([writerName, books]) => {
+        const rowBtn = document.createElement("button");
+        rowBtn.type = "button";
+        rowBtn.className = "writer-row";
+        rowBtn.innerHTML = `
+          <span class="font-retro text-2xl font-bold text-[#24150e] truncate">
+            ✒️ ${escapeHtml(writerName)}
+          </span>
+          <span class="font-pixel text-[9px] bg-[#24150e] text-[#f5cc4c] px-2 py-1 rounded shrink-0">
+            ${books.length} ${books.length === 1 ? "BOOK" : "BOOKS"}
+          </span>
+        `;
+        rowBtn.addEventListener("click", () => {
+          playSfx("open");
+          openBooksModal(`✍️ ${writerName.toUpperCase()}`, books);
+        });
+        container.appendChild(rowBtn);
+      });
+    }
+
+    /* =========================================================================
+       BOOKS POP-UP MODAL ENGINE
+       ========================================================================= */
+    function openBooksModal(title, booksList, initialStatus = "all") {
+      activeBaseBooks = [...booksList];
+      activeStatusFilter = initialStatus;
+
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalSearchInput").value = "";
+      updateModalFilterTabStyles();
+      renderModalBooks();
+
+      const modal = document.getElementById("booksModal");
+      modal.classList.remove("hidden");
+    }
+
+    function closeBooksModal() {
+      const modal = document.getElementById("booksModal");
+      if (!modal.classList.contains("hidden")) {
+        playSfx("close");
+        modal.classList.add("hidden");
+      }
+    }
+
+    function updateModalFilterTabStyles() {
+      document.querySelectorAll(".filter-tab-btn").forEach((btn) => {
+        const filterVal = btn.getAttribute("data-status-filter");
+        if (filterVal === activeStatusFilter) {
+          btn.classList.remove("pixel-btn-secondary");
+          btn.classList.add("pixel-btn-gold");
+        } else {
+          btn.classList.remove("pixel-btn-gold");
+          btn.classList.add("pixel-btn-secondary");
+        }
+      });
+    }
+
+    function renderModalBooks() {
+      const query = (document.getElementById("modalSearchInput").value || "").trim().toLowerCase();
+
+      const filtered = activeBaseBooks.filter((b) => {
+        const matchesStatus =
+          activeStatusFilter === "all" || b.status === activeStatusFilter;
+        const matchesQuery =
+          !query ||
+          b.title.toLowerCase().includes(query) ||
+          b.writer.toLowerCase().includes(query) ||
+          b.theme.toLowerCase().includes(query) ||
+          b.category.toLowerCase().includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      document.getElementById("modalSubtitle").textContent =
+        `Showing ${filtered.length} ${filtered.length === 1 ? "book" : "books"}`;
+
+      const listEl = document.getElementById("modalBookList");
+      listEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-6 text-center bg-[#f2e3c2] border-3 border-[#8f7449] rounded font-retro text-2xl text-[#6e4a32]">
+            No books found in this scroll section.
+          </div>`;
+        return;
+      }
+
+      filtered.forEach((book) => {
+        const isRead = book.status === "Read";
+        const catBg = book.category === "Fiction"
+          ? "bg-[#1f4e78] text-[#fffaf0]"
+          : "bg-[#9e2632] text-[#fffaf0]";
+        const statusBadge = isRead
+          ? `<span class="font-pixel text-[8px] px-2 py-1 rounded bg-[#2d7a4d] text-[#fffaf0]">✓ READ</span>`
+          : `<span class="font-pixel text-[8px] px-2 py-1 rounded bg-[#a82835] text-[#fffaf0]">🔒 NOT READ</span>`;
+
+        const card = document.createElement("div");
+        card.className =
+          "p-3.5 bg-[#fffaf0] border-3 border-[#3d2616] rounded shadow-[0_3px_0_#8f7449] flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+        card.innerHTML = `
+          <div>
+            <h4 class="font-retro text-2xl font-bold text-[#24150e] leading-tight">
+              📕 ${escapeHtml(book.title)}
+            </h4>
+            <p class="font-retro text-xl text-[#5c3d26]">
+              by ${escapeHtml(book.writer)}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span class="font-pixel text-[8px] px-2 py-1 rounded ${catBg}">
+              ${escapeHtml(book.category.toUpperCase())}
+            </span>
+            <span class="font-pixel text-[8px] px-2 py-1 rounded bg-[#ebd8ad] text-[#24150e] border border-[#8f7449]">
+              ${escapeHtml(book.theme.toUpperCase())}
+            </span>
+            ${statusBadge}
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       LIVE CSV SPREADSHEET LOADING & SYNC MODAL
+       ========================================================================= */
+    async function fetchAndParseCsv(targetUrl) {
+      const fetchUrl = targetUrl + (targetUrl.includes("?") ? "&" : "?") + "t=" + Date.now();
+      const res = await fetch(fetchUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const csvText = await res.text();
+      if (csvText.trim().startsWith("<!DOCTYPE html") || csvText.trim().startsWith("<html")) {
+        throw new Error("Received HTML instead of CSV. Ensure Google Sheet sharing is set to 'Anyone with the link can view'.");
+      }
+      const parsed = parseCSV(csvText);
+      if (parsed.length === 0) {
+        throw new Error("No valid book rows found. Check column headers.");
+      }
+      return parsed;
+    }
+
+    async function loadCsvFromUrl(rawUrl, silent = false) {
+      const normalizedUrl = normalizeSheetUrl(rawUrl);
+      if (!normalizedUrl) return false;
+      const statusEl = document.getElementById("syncStatusText");
+      if (!silent) statusEl.textContent = "Fetching scroll...";
+
+      try {
+        let parsed;
+        try {
+          parsed = await fetchAndParseCsv(normalizedUrl);
+        } catch (primaryErr) {
+          if (normalizedUrl === DEFAULT_SHEET_CSV_URL) {
+            parsed = await fetchAndParseCsv(FALLBACK_SHEET_CSV_URL);
+          } else {
+            throw primaryErr;
+          }
+        }
+
+        allBooks = parsed;
+        localStorage.setItem(STORAGE_KEY_URL, normalizedUrl);
+        document.getElementById("dataSourceBadge").textContent =
+          `★ Live Sheet Synced • ${allBooks.length} Books`;
+        renderDashboard();
+        if (!silent) {
+          playSfx("success");
+          statusEl.textContent = `Loaded ${allBooks.length} books!`;
+          showToast(`Synced ${allBooks.length} books from live sheet!`);
+        }
+        return true;
+      } catch (err) {
+        console.error("CSV Load Error:", err);
+        document.getElementById("dataSourceBadge").textContent =
+          `★ Cached Archive • ${allBooks.length} Books`;
+        if (!silent) {
+          statusEl.textContent = "Failed to load CSV.";
+          showToast("Could not fetch CSV. Ensure sheet is shared publicly.");
+        }
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastContainer");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3400);
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS & INITIALIZATION
+       ========================================================================= */
+    document.addEventListener("DOMContentLoaded", () => {
+      // Unlock Web Audio safely on first pointer interaction
+      document.addEventListener("pointerdown", initAudio, { once: true });
+
+      // SFX Toggle
+      document.getElementById("btnToggleSfx").addEventListener("click", () => {
+        sfxEnabled = !sfxEnabled;
+        document.getElementById("sfxIcon").textContent = sfxEnabled ? "🔊" : "🔇";
+        document.getElementById("sfxLabel").textContent = sfxEnabled ? "SFX ON" : "SFX OFF";
+        if (sfxEnabled) playSfx("click");
+      });
+
+      // Category Book Buttons
+      document.getElementById("btnFiction").addEventListener("click", () => {
+        playSfx("open");
+        const list = allBooks.filter((b) => b.category === "Fiction");
+        openBooksModal("📘 FICTION BOOKS", list);
+      });
+
+      document.getElementById("btnNonFiction").addEventListener("click", () => {
+        playSfx("open");
+        const list = allBooks.filter((b) => b.category === "Non-Fiction");
+        openBooksModal("📕 NON-FICTION BOOKS", list);
+      });
+
+      // Read / Not Read / Full Catalogue Buttons
+      document.getElementById("btnReadBooks").addEventListener("click", () => {
+        playSfx("open");
+        const list = allBooks.filter((b) => b.status === "Read");
+        openBooksModal("✓ COMPLETED QUESTS (READ)", list);
+      });
+
+      document.getElementById("btnNotReadBooks").addEventListener("click", () => {
+        playSfx("open");
+        const list = allBooks.filter((b) => b.status !== "Read");
+        openBooksModal("🔒 UNREAD SCROLLS (NOT READ)", list);
+      });
+
+      document.getElementById("btnFullCatalogue").addEventListener("click", () => {
+        playSfx("open");
+        openBooksModal("🏛️ FULL LIBRARY CATALOGUE", allBooks);
+      });
+
+      // Writers Live Search
+      document.getElementById("writerSearchInput").addEventListener("input", renderWritersList);
+
+      // Modal Controls & Backdrop Dismissal
+      const booksModal = document.getElementById("booksModal");
+      document.getElementById("btnCloseBooksModal").addEventListener("click", closeBooksModal);
+      booksModal.addEventListener("click", (e) => {
+        if (e.target === booksModal) closeBooksModal();
+      });
+
+      document.getElementById("modalSearchInput").addEventListener("input", renderModalBooks);
+
+      document.querySelectorAll(".filter-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playSfx("click");
+          activeStatusFilter = btn.getAttribute("data-status-filter");
+          updateModalFilterTabStyles();
+          renderModalBooks();
+        });
+      });
+
+      // Sync Modal Controls
+      const syncModal = document.getElementById("syncModal");
+      document.getElementById("btnOpenSync").addEventListener("click", () => {
+        playSfx("open");
+        document.getElementById("csvUrlInput").value =
+          localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SHEET_CSV_URL;
+        document.getElementById("syncStatusText").textContent = "";
+        syncModal.classList.remove("hidden");
+      });
+
+      document.getElementById("btnCloseSyncModal").addEventListener("click", () => {
+        playSfx("close");
+        syncModal.classList.add("hidden");
+      });
+
+      syncModal.addEventListener("click", (e) => {
+        if (e.target === syncModal) {
+          playSfx("close");
+          syncModal.classList.add("hidden");
+        }
+      });
+
+      document.getElementById("btnConnectSheet").addEventListener("click", async () => {
+        const inputUrl = document.getElementById("csvUrlInput").value;
+        const ok = await loadCsvFromUrl(inputUrl, false);
+        if (ok) {
+          setTimeout(() => syncModal.classList.add("hidden"), 700);
+        }
+      });
+
+      // Reset to Default Connected Google Sheet
+      document.getElementById("btnResetSample").addEventListener("click", async () => {
+        localStorage.removeItem(STORAGE_KEY_URL);
+        allBooks = [...SAMPLE_BOOKS];
+        document.getElementById("csvUrlInput").value = DEFAULT_SHEET_CSV_URL;
+        renderDashboard();
+        playSfx("click");
+        await loadCsvFromUrl(DEFAULT_SHEET_CSV_URL, false);
+      });
+
+      // Global Escape Key
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeBooksModal();
+          if (!syncModal.classList.contains("hidden")) {
+            playSfx("close");
+            syncModal.classList.add("hidden");
+          }
+        }
+      });
+
+      // Initial Render + Auto-Load Saved or Default Live Google Sheet URL
+      renderDashboard();
+      const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SHEET_CSV_URL;
+      if (savedUrl) {
+        loadCsvFromUrl(savedUrl, true);
+      }
+    });
+  </script>
+</body>
+</html>
